@@ -1,0 +1,359 @@
+.custom-task-modal {
+    --width: 600px;
+    --height: 90%;
+    --border-radius: 16px;
+    --background: #fff;
+}
+
+.modal-content-main {
+    --background: #fff;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-bottom: 20px
+}
+
+.modal-scroll-container {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 60px;
+    
+}
+
+.modal-cover-upload-clean {
+    width: 100%;
+    height: 120px;
+    background-color: #f1f5f9;
+    border: 2px dashed #e2e8f0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3b82f6;
+    
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 24px;
+    gap: 8px;
+}
+
+.modal-cover-upload-clean ion-icon {
+    font-size: 20px;
+}
+
+.cover-image-container {
+    width: 100%;
+    height: 160px;
+    margin-bottom: 24px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.cover-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.remove-cover-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin: 0;
+    --padding-start: 6px;
+    --padding-end: 6px;
+}
+
+.title-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.title-input {
+    border: none;
+    outline: none;
+    font-size: 26px;
+    font-weight: 700;
+    color: #111827;
+    flex: 1;
+    background: transparent;
+}
+
+.edit-icon {
+    color: #64748b;
+    font-size: 20px;
+}
+
+.label-text-custom {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.section-title-custom {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+    margin: 24px 0 10px 0;
+}
+
+.assignee-row-clean {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.avatar-wrapper-hover {
+    position: relative;
+    cursor: pointer;
+}
+
+.small-avatar-fixed {
+    width: 32px;
+    height: 32px;
+}
+
+.avatar-delete-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.85);
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 2;
+}
+
+.avatar-wrapper-hover:hover .avatar-delete-overlay {
+    opacity: 1;
+}
+
+.add-assignee-btn-clean {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px dashed #e2e8f0;
+}
+
+.date-picker-container {
+    margin-top: 8px;
+}
+
+.hidden-datetime {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.minimalist-date-picker {
+    background: #f1f5f9;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    height: 48px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: border 0.2s;
+}
+
+.minimalist-date-picker:hover {
+    border: 1px solid #3b82f6;
+}
+
+.date-text-display-custom {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1e293b;
+}
+
+.minimalist-date-picker ion-icon {
+    font-size: 18px;
+    color: #64748b;
+}
+
+.minimal-select {
+    background: #f1f5f9;
+    border-radius: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    --padding-start: 12px;
+    --placeholder-color: #64748b;
+    --placeholder-opacity: 1;
+}
+
+.minimal-textarea {
+    background: #f1f5f9;
+    border-radius: 12px;
+    margin-top: 10px;
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --padding-top: 12px;
+}
+
+.attachment-upload-box {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3b82f6;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.checklist-wrapper-clean {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    background: #fff;
+}
+
+.checklist-progress-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.pb-bg {
+    flex: 1;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.pb-fill {
+    height: 100%;
+    background: #3b82f6;
+    transition: width 0.3s ease;
+}
+
+.pb-percent {
+    font-size: 12px;
+    color: #3b82f6;
+    font-weight: 600;
+}
+
+.checklist-list-clean {
+    background: transparent;
+    padding: 0;
+}
+
+.checklist-list-clean ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+}
+
+.subtask-input-fixed {
+    --padding-start: 0;
+    margin-left: 10px;
+}
+
+.add-subtask-btn {
+    --padding-start: 0;
+    text-transform: none;
+    font-weight: 500;
+}
+
+.modal-fixed-footer {
+    display: flex;
+    gap: 12px;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 16px;
+    background: #fff;
+    border-top: 1px solid #edf2f7;
+    z-index: 10;
+}
+
+.modal-fixed-footer ion-button {
+    margin: 0;
+    --border-radius: 10px;
+    height: 45px;
+}
+
+.calendar-popover-modal {
+    --width: 340px;
+    --height: 400px;
+    --border-radius: 16px;
+    --box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+}
+
+.calendar-popover-modal ion-datetime {
+    border-radius: 16px;
+}
+
+@media (max-width: 768px) {
+    .custom-task-modal {
+        --width: 96vw;
+        --height: 95%;
+        --border-radius: 12px;
+    }
+
+    .title-input {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .custom-task-modal {
+        --width: 100vw;
+        --height: 100%;
+        --border-radius: 0px;
+    }
+
+    .modal-content-main {
+        --padding-start: 12px;
+        --padding-end: 12px;
+    }
+
+    .title-input {
+        font-size: 18px;
+    }
+
+    .modal-fixed-footer {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .modal-fixed-footer ion-button {
+        height: 40px;
+        font-size: 13px;
+    }
+
+    .calendar-popover-modal {
+        --width: 92vw;
+        --height: 380px;
+    }
+}

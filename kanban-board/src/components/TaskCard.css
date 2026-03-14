@@ -1,0 +1,159 @@
+.task-card-main {
+    margin: 0;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: 1px solid #f0f0f0;
+}
+
+.card-content-area {
+    padding: 18px 14px;
+}
+
+.card-cover-wrapper {
+    width: 100%;
+    height: 120px;
+    overflow: hidden;
+}
+
+.card-cover-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tag-label {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    margin-left: 0;
+}
+
+.card-task-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 16px 0;
+    line-height: 1.4;
+}
+
+.card-pb-container {
+    margin-bottom: 20px;
+}
+
+.card-pb-bg {
+    height: 6px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.card-pb-fill {
+    height: 100%;
+    background: #3b82f6;
+    border-radius: 10px;
+}
+
+.task-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 4px;
+}
+
+.footer-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.card-date-badge {
+    background: #CCE6ED;
+    color: #006070;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.card-stat-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.card-stat-item ion-icon {
+    font-size: 16px;
+    color: #94a3b8;
+}
+
+.footer-right {
+    display: flex;
+    align-items: center;
+}
+
+.card-assignee-stack {
+    display: flex;
+    align-items: center;
+}
+
+.stack-item {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    margin-left: -8px;
+    flex-shrink: 0;
+}
+
+.stack-item:first-child {
+    margin-left: 0;
+}
+
+.stack-img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    object-fit: cover;
+    display: block;
+    background: #e2e8f0;
+}
+
+.stack-fallback {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #94a3b8;
+    font-size: 20px;
+}
+
+.more-count {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    margin-left: -8px;
+    flex-shrink: 0;
+}
