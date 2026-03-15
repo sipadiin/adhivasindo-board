@@ -5,13 +5,13 @@
     overflow-x: auto;
     align-items: flex-start;
     background: #fcfcfc;
-    
+
 }
 
 .board-toolbar {
     --background: #ffffff;
     --border-style: none;
-    
+
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
     padding: 8px 16px;
     border-bottom: 1px solid #f1f5f9;
@@ -32,7 +32,7 @@
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    
+
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -65,7 +65,7 @@
     padding-left: 16px;
     margin-left: 16px;
     border-left: 1px solid #e2e8f0;
-    
+
 }
 
 .avatar-stack {
@@ -151,7 +151,7 @@
     min-width: 300px;
     max-width: 300px;
     background: #f8fafc;
-    
+
     border-radius: 16px;
     display: flex;
     flex-direction: column;
@@ -209,7 +209,7 @@
     width: 100%;
     background: #E0EDF8;
     color: #006070;
-    
+
     border: none;
     border-radius: 10px;
     padding: 10px;
@@ -274,6 +274,215 @@
     justify-content: center;
 }
 
+.enhanced-filter-popover {
+    --width: 340px;
+    --max-height: 520px;
+}
+
+.filter-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px 6px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #64748b;
+    border-top: 1px solid #f1f5f9;
+}
+
+.filter-section-header:first-child {
+    border-top: none;
+}
+
+.filter-section-header ion-icon {
+    font-size: 16px;
+    color: #94a3b8;
+}
+
+/* Assignee filter grid */
+.assignee-filter-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 16px 12px;
+}
+
+.assignee-filter-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 20px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 12px;
+    color: #475569;
+}
+
+.assignee-filter-chip:hover {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+}
+
+.assignee-filter-chip.selected {
+    background: #eef2ff;
+    border-color: #3b82f6;
+    color: #1e40af;
+    font-weight: 600;
+}
+
+.filter-avatar {
+    width: 24px !important;
+    height: 24px !important;
+}
+
+.filter-avatar img {
+    width: 24px;
+    height: 24px;
+}
+
+.filter-avatar-label {
+    white-space: nowrap;
+}
+
+.date-filter-row {
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px 12px;
+}
+
+.date-filter-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 40px;
+}
+
+.date-filter-field:hover {
+    border-color: #3b82f6;
+    background: #f0f7ff;
+}
+
+.date-filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.date-filter-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1e293b;
+    flex: 1;
+}
+
+.date-clear-icon {
+    font-size: 16px;
+    color: #94a3b8;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.date-clear-icon:hover {
+    color: #ef4444;
+}
+
+.calendar-popover-modal {
+    --width: 340px;
+    --height: 400px;
+    --border-radius: 16px;
+    --box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+}
+
+.calendar-popover-modal ion-datetime {
+    border-radius: 16px;
+}
+
+
+
+.active-filters-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    background: #fafbfc;
+    border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    overflow-x: auto;
+}
+
+.active-filter-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.active-filter-chip ion-icon {
+    font-size: 14px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.15s;
+}
+
+.active-filter-chip ion-icon:hover {
+    opacity: 1;
+}
+
+.active-filter-chip.label-chip {
+    background: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+}
+
+.active-filter-chip.assignee-chip {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.active-filter-chip.assignee-chip .chip-avatar {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.active-filter-chip.date-chip {
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+}
+
+.active-filter-chip.clear-all-chip {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.active-filter-chip.clear-all-chip:hover {
+    background: #fee2e2;
+}
+
+
 @media (max-width: 768px) {
     .nav-desktop-only {
         display: none !important;
@@ -306,11 +515,29 @@
         gap: 12px;
         padding: 12px;
     }
+
+    .active-filters-bar {
+        padding: 8px 12px;
+        gap: 6px;
+    }
+
+    .enhanced-filter-popover {
+        --width: 300px;
+    }
 }
 
 @media (max-width: 480px) {
     .search-wrapper {
         width: 120px;
+    }
+
+    .enhanced-filter-popover {
+        --width: 92vw;
+    }
+
+    .calendar-popover-modal {
+        --width: 92vw;
+        --height: 380px;
     }
 }
 

@@ -1,36 +1,41 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
     IonButton,
-    IonToast, 
-    IonSearchbar, 
+    IonToast,
+    IonSearchbar,
     IonIcon,
-    IonHeader, 
-    IonToolbar, 
-    IonPopover, 
-    IonList, 
-    IonItem, 
+    IonHeader,
+    IonToolbar,
+    IonPopover,
+    IonList,
+    IonItem,
     IonLabel,
-    IonContent, 
-    IonCheckbox
+    IonContent,
+    IonCheckbox,
+    IonDatetime,
+    IonAvatar
 } from "@ionic/react";
 import {
-    lockClosedOutline, 
-    chevronDownOutline, 
+    lockClosedOutline,
+    chevronDownOutline,
     personAddOutline,
-    filterOutline, 
-    shareOutline, 
-    copyOutline, 
+    filterOutline,
+    shareOutline,
+    copyOutline,
     mailOutline,
-    documentTextOutline, 
-    downloadOutline, 
-    ellipsisVertical
+    documentTextOutline,
+    downloadOutline,
+    ellipsisVertical,
+    calendarOutline,
+    closeCircle,
+    peopleOutline
 } from 'ionicons/icons';
 import {
-    DndContext, 
-    rectIntersection, 
-    DragOverlay, 
+    DndContext,
+    rectIntersection,
+    DragOverlay,
     PointerSensor,
-    useSensor, 
+    useSensor,
     useSensors
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
@@ -41,8 +46,49 @@ import TaskCard from "./TaskCard";
 import { tasks as initialTasks } from "../data/tasks";
 import "./Board.css";
 
+const parseDueDate = (dateStr: string): Date | null => {
+    if (!dateStr || dateStr === "No Date" || dateStr === "-") return null;
+
+    const fullMatch = dateStr.match(/^(\d{1,2})\s+(\w+),?\s+(\d{4})$/);
+    if (fullMatch) {
+        const parsed = new Date(`${fullMatch[2]} ${fullMatch[1]}, ${fullMatch[3]}`);
+        if (!isNaN(parsed.getTime())) return parsed;
+    }
+
+    const shortMatch = dateStr.match(/^(\w+)\s+(\d{1,2})$/);
+    if (shortMatch) {
+        const currentYear = new Date().getFullYear();
+        const parsed = new Date(`${shortMatch[1]} ${shortMatch[2]}, ${currentYear}`);
+        if (!isNaN(parsed.getTime())) return parsed;
+    }
+
+    const fallback = new Date(dateStr);
+    if (!isNaN(fallback.getTime())) return fallback;
+
+    return null;
+};
+
+const getUniqueAssignees = (tasks: any[]): { avatar: string; label: string }[] => {
+    const seen = new Set<string>();
+    const result: { avatar: string; label: string }[] = [];
+
+    tasks.forEach(task => {
+        (task.assignees || []).forEach((a: any) => {
+            const url = typeof a === 'string' ? a : a?.avatar;
+            if (url && !seen.has(url)) {
+                seen.add(url);
+                const imgMatch = url.match(/img=(\d+)/);
+                const label = imgMatch ? `User ${imgMatch[1]}` : `User`;
+                result.push({ avatar: url, label });
+            }
+        });
+    });
+
+    return result;
+};
+
 const Board: React.FC = () => {
-    
+
     const [activeTask, setActiveTask] = useState<any>(null);
     const [dragOriginColumn, setDragOriginColumn] = useState<string | null>(null);
     const [toastOpen, setToastOpen] = useState(false);
@@ -54,6 +100,13 @@ const Board: React.FC = () => {
     const [moreMenuEvent, setMoreMenuEvent] = useState<MouseEvent | undefined>(undefined);
     const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
+    const [selectedAssignees, setSelectedAssignees] = useState<string[]>([]);
+
+    const [dueDateFrom, setDueDateFrom] = useState<string | null>(null);
+    const [dueDateTo, setDueDateTo] = useState<string | null>(null);
+    const [showDateFromPicker, setShowDateFromPicker] = useState(false);
+    const [showDateToPicker, setShowDateToPicker] = useState(false);
+
     const labels = ["feature", "bug", "issue", "undefined"];
 
     const showToast = (message: string, color: string = "success") => {
@@ -62,7 +115,7 @@ const Board: React.FC = () => {
         setToastOpen(true);
     };
 
-    
+
     const DATA_VERSION = "2";
 
     const [taskList, setTaskList] = useState<any[]>(() => {
@@ -71,7 +124,7 @@ const Board: React.FC = () => {
         if (saved && savedVersion === DATA_VERSION) {
             return JSON.parse(saved);
         }
-        
+
         localStorage.setItem("kanbanTasksVersion", DATA_VERSION);
         return initialTasks;
     });
@@ -90,7 +143,9 @@ const Board: React.FC = () => {
         localStorage.setItem("kanbanTasks", JSON.stringify(taskList));
     }, [taskList]);
 
-    
+    const allAssignees = useMemo(() => getUniqueAssignees(taskList), [taskList]);
+
+
     const handleAddNewTaskInColumn = (columnId: string) => {
         setSelectedTask({
             id: Date.now(),
@@ -104,26 +159,61 @@ const Board: React.FC = () => {
         });
     };
 
-    
+
     const handleDeleteColumn = (columnId: string) => {
         setTaskList(prev => prev.filter(t => t.column !== columnId));
     };
 
-    
+
     const handleRenameColumn = (columnId: string) => {
         const newName = prompt("Enter new column name:");
         if (newName && newName.trim()) {
-            
-            
             console.log(`Rename column ${columnId} to ${newName}`);
         }
     };
 
-    
+    const activeFilterCount = selectedLabels.length + selectedAssignees.length + (dueDateFrom ? 1 : 0) + (dueDateTo ? 1 : 0);
+
+
     const filteredTasks = taskList.filter(t => {
-        const matchesSearch = t.title.toLowerCase().includes(searchText.toLowerCase());
+        const searchLower = searchText.toLowerCase();
+        const matchesTitle = t.title.toLowerCase().includes(searchLower);
+        const matchesAssigneeSearch = (t.assignees || []).some((a: any) => {
+            const url = typeof a === 'string' ? a : a?.avatar || '';
+            const imgMatch = url.match(/img=(\d+)/);
+            const userLabel = imgMatch ? `user ${imgMatch[1]}` : '';
+            return userLabel.includes(searchLower) || url.toLowerCase().includes(searchLower);
+        });
+        const matchesDueDateSearch = (t.dueDate || '').toLowerCase().includes(searchLower);
+        const matchesSearch = !searchText || matchesTitle || matchesAssigneeSearch || matchesDueDateSearch;
+
         const matchesLabel = selectedLabels.length === 0 || selectedLabels.includes(t.label.toLowerCase());
-        return matchesSearch && matchesLabel;
+
+        const matchesAssignee = selectedAssignees.length === 0 || (t.assignees || []).some((a: any) => {
+            const url = typeof a === 'string' ? a : a?.avatar;
+            return selectedAssignees.includes(url);
+        });
+
+        let matchesDueDate = true;
+        if (dueDateFrom || dueDateTo) {
+            const taskDate = parseDueDate(t.dueDate);
+            if (!taskDate) {
+                matchesDueDate = false;
+            } else {
+                if (dueDateFrom) {
+                    const from = new Date(dueDateFrom);
+                    from.setHours(0, 0, 0, 0);
+                    if (taskDate < from) matchesDueDate = false;
+                }
+                if (dueDateTo) {
+                    const to = new Date(dueDateTo);
+                    to.setHours(23, 59, 59, 999);
+                    if (taskDate > to) matchesDueDate = false;
+                }
+            }
+        }
+
+        return matchesSearch && matchesLabel && matchesAssignee && matchesDueDate;
     });
 
     const toggleLabelFilter = (label: string) => {
@@ -134,7 +224,28 @@ const Board: React.FC = () => {
         );
     };
 
-    
+    const toggleAssigneeFilter = (avatarUrl: string) => {
+        setSelectedAssignees(prev =>
+            prev.includes(avatarUrl)
+                ? prev.filter(a => a !== avatarUrl)
+                : [...prev, avatarUrl]
+        );
+    };
+
+    const clearAllFilters = () => {
+        setSelectedLabels([]);
+        setSelectedAssignees([]);
+        setDueDateFrom(null);
+        setDueDateTo(null);
+    };
+
+    const formatFilterDate = (isoStr: string | null): string => {
+        if (!isoStr) return "Any";
+        const d = new Date(isoStr);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+
+
     const handleSaveTask = (taskData: any) => {
         if (selectedTask?.isNew) {
             setTaskList(prev => [...prev, taskData]);
@@ -151,7 +262,7 @@ const Board: React.FC = () => {
         showToast("🗑 Task deleted", "danger");
     };
 
-    
+
     const handleDragStart = (event: any) => {
         const task = taskList.find(t => t.id === event.active.id);
         setActiveTask(task);
@@ -198,7 +309,7 @@ const Board: React.FC = () => {
             <IonHeader className="ion-no-border">
                 <IonToolbar className="board-toolbar">
                     <div className="navbar-custom">
-                        
+
                         <div className="project-selector">
                             <IonIcon icon={lockClosedOutline} className="lock-icon" />
                             <span className="project-name">Adhivasindo</span>
@@ -224,7 +335,7 @@ const Board: React.FC = () => {
                             <IonButton fill="clear" id="filter-trigger" className="nav-action-btn nav-desktop-only">
                                 <IonIcon icon={filterOutline} slot="start" />
                                 Filter
-                                {selectedLabels.length > 0 && ` (${selectedLabels.length})`}
+                                {activeFilterCount > 0 && ` (${activeFilterCount})`}
                             </IonButton>
 
                             <IonButton fill="clear" id="share-trigger" className="nav-action-btn nav-desktop-only">
@@ -236,7 +347,7 @@ const Board: React.FC = () => {
                                 <IonSearchbar
                                     value={searchText}
                                     onIonInput={(e) => setSearchText(e.detail.value!)}
-                                    placeholder="Search..."
+                                    placeholder="Search task, user, date..."
                                     className="board-searchbar"
                                 />
                             </div>
@@ -247,7 +358,7 @@ const Board: React.FC = () => {
                                 onClick={(e) => { setMoreMenuEvent(e.nativeEvent); setMoreMenuOpen(true); }}
                             >
                                 <IonIcon icon={ellipsisVertical} />
-                                {selectedLabels.length > 0 && <span className="more-badge">{selectedLabels.length}</span>}
+                                {activeFilterCount > 0 && <span className="more-badge">{activeFilterCount}</span>}
                             </IonButton>
                         </div>
                     </div>
@@ -267,11 +378,12 @@ const Board: React.FC = () => {
                 </IonList>
             </IonPopover>
 
-            <IonPopover trigger="filter-trigger" className="filter-popover">
+            <IonPopover trigger="filter-trigger" className="filter-popover enhanced-filter-popover">
                 <IonContent>
                     <IonList lines="none">
-                        <div style={{ padding: '12px 16px', fontWeight: 'bold', borderBottom: '1px solid #eee' }}>
-                            Filter by Category
+                        <div className="filter-section-header">
+                            <IonIcon icon={filterOutline} />
+                            <span>Filter by Category</span>
                         </div>
                         {labels.map(label => (
                             <IonItem key={label}>
@@ -283,13 +395,88 @@ const Board: React.FC = () => {
                                 <IonLabel>{label.charAt(0).toUpperCase() + label.slice(1)}</IonLabel>
                             </IonItem>
                         ))}
-                        {selectedLabels.length > 0 && (
-                            <IonButton fill="clear" size="small" color="danger" onClick={() => setSelectedLabels([])} style={{ width: '100%' }}>
-                                Clear Filters
+
+                        <div className="filter-section-header" style={{ marginTop: '8px' }}>
+                            <IonIcon icon={peopleOutline} />
+                            <span>Filter by Assignee</span>
+                        </div>
+                        <div className="assignee-filter-grid">
+                            {allAssignees.map((assignee) => (
+                                <div
+                                    key={assignee.avatar}
+                                    className={`assignee-filter-chip ${selectedAssignees.includes(assignee.avatar) ? 'selected' : ''}`}
+                                    onClick={() => toggleAssigneeFilter(assignee.avatar)}
+                                >
+                                    <IonAvatar className="filter-avatar">
+                                        <img src={assignee.avatar} alt={assignee.label} />
+                                    </IonAvatar>
+                                    <span className="filter-avatar-label">{assignee.label}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="filter-section-header" style={{ marginTop: '8px' }}>
+                            <IonIcon icon={calendarOutline} />
+                            <span>Filter by Due Date</span>
+                        </div>
+                        <div className="date-filter-row">
+                            <div className="date-filter-field" onClick={() => setShowDateFromPicker(true)}>
+                                <span className="date-filter-label">From</span>
+                                <span className="date-filter-value">{formatFilterDate(dueDateFrom)}</span>
+                                {dueDateFrom && (
+                                    <IonIcon
+                                        icon={closeCircle}
+                                        className="date-clear-icon"
+                                        onClick={(e) => { e.stopPropagation(); setDueDateFrom(null); }}
+                                    />
+                                )}
+                            </div>
+                            <div className="date-filter-field" onClick={() => setShowDateToPicker(true)}>
+                                <span className="date-filter-label">To</span>
+                                <span className="date-filter-value">{formatFilterDate(dueDateTo)}</span>
+                                {dueDateTo && (
+                                    <IonIcon
+                                        icon={closeCircle}
+                                        className="date-clear-icon"
+                                        onClick={(e) => { e.stopPropagation(); setDueDateTo(null); }}
+                                    />
+                                )}
+                            </div>
+                        </div>
+
+                        {activeFilterCount > 0 && (
+                            <IonButton fill="clear" size="small" color="danger" onClick={clearAllFilters} style={{ width: '100%', marginTop: '8px' }}>
+                                Clear All Filters ({activeFilterCount})
                             </IonButton>
                         )}
                     </IonList>
                 </IonContent>
+            </IonPopover>
+
+            <IonPopover isOpen={showDateFromPicker} onDidDismiss={() => setShowDateFromPicker(false)} className="calendar-popover-modal">
+                <IonDatetime
+                    presentation="date"
+                    size="cover"
+                    value={dueDateFrom || undefined}
+                    onIonChange={(e) => {
+                        setDueDateFrom(e.detail.value as string);
+                        setShowDateFromPicker(false);
+                    }}
+                    showDefaultButtons={true}
+                />
+            </IonPopover>
+
+            <IonPopover isOpen={showDateToPicker} onDidDismiss={() => setShowDateToPicker(false)} className="calendar-popover-modal">
+                <IonDatetime
+                    presentation="date"
+                    size="cover"
+                    value={dueDateTo || undefined}
+                    onIonChange={(e) => {
+                        setDueDateTo(e.detail.value as string);
+                        setShowDateToPicker(false);
+                    }}
+                    showDefaultButtons={true}
+                />
             </IonPopover>
 
             <IonPopover trigger="share-trigger" dismissOnSelect={true}>
@@ -322,7 +509,7 @@ const Board: React.FC = () => {
                         </IonItem>
                         <IonItem button onClick={() => { setMoreMenuOpen(false); document.getElementById('filter-trigger')?.click(); }}>
                             <IonIcon icon={filterOutline} slot="start" />
-                            <IonLabel>Filter {selectedLabels.length > 0 && `(${selectedLabels.length})`}</IonLabel>
+                            <IonLabel>Filter {activeFilterCount > 0 && `(${activeFilterCount})`}</IonLabel>
                         </IonItem>
                         <IonItem button onClick={() => { setMoreMenuOpen(false); document.getElementById('share-trigger')?.click(); }}>
                             <IonIcon icon={shareOutline} slot="start" />
@@ -333,6 +520,43 @@ const Board: React.FC = () => {
             </IonPopover>
 
             <IonContent>
+                {activeFilterCount > 0 && (
+                    <div className="active-filters-bar">
+                        {selectedLabels.map(label => (
+                            <div key={`label-${label}`} className="active-filter-chip label-chip">
+                                <span>{label.charAt(0).toUpperCase() + label.slice(1)}</span>
+                                <IonIcon icon={closeCircle} onClick={() => toggleLabelFilter(label)} />
+                            </div>
+                        ))}
+                        {selectedAssignees.map(avatar => {
+                            const match = avatar.match(/img=(\d+)/);
+                            const userLabel = match ? `User ${match[1]}` : 'User';
+                            return (
+                                <div key={`assignee-${avatar}`} className="active-filter-chip assignee-chip">
+                                    <img src={avatar} alt="" className="chip-avatar" />
+                                    <span>{userLabel}</span>
+                                    <IonIcon icon={closeCircle} onClick={() => toggleAssigneeFilter(avatar)} />
+                                </div>
+                            );
+                        })}
+                        {dueDateFrom && (
+                            <div className="active-filter-chip date-chip">
+                                <span>From: {formatFilterDate(dueDateFrom)}</span>
+                                <IonIcon icon={closeCircle} onClick={() => setDueDateFrom(null)} />
+                            </div>
+                        )}
+                        {dueDateTo && (
+                            <div className="active-filter-chip date-chip">
+                                <span>To: {formatFilterDate(dueDateTo)}</span>
+                                <IonIcon icon={closeCircle} onClick={() => setDueDateTo(null)} />
+                            </div>
+                        )}
+                        <div className="active-filter-chip clear-all-chip" onClick={clearAllFilters}>
+                            <span>Clear all</span>
+                        </div>
+                    </div>
+                )}
+
                 <DndContext
                     sensors={sensors}
                     collisionDetection={rectIntersection}
